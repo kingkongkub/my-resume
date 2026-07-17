@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supachai.dev — resume.tsx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-app:#14151f;
+    --bg-sidebar:#191a29;
+    --bg-panel:#1d1e30;
+    --bg-tab:#232441;
+    --line:#2c2d47;
+    --text-main:#e8e6f0;
+    --text-dim:#8b8da3;
+    --text-faint:#565875;
+    --violet:#b39ddb;
+    --amber:#e6b673;
+    --teal:#7ec8c0;
+    --rose:#e88ba0;
+    --green:#8fd19e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg-app);
+    color:var(--text-main);
+    font-family:'IBM Plex Sans Thai',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---- title bar ---- */
+  .titlebar{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 16px;
+    background:#101120;
+    border-bottom:1px solid var(--line);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;}
+  .dot.red{background:#e08585;}
+  .dot.yellow{background:#e6c96e;}
+  .dot.green{background:#8fd19e;}
+  .titlebar-name{
+    margin-left:12px;font-size:12.5px;color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  /* ---- app grid ---- */
+  .app{
+    display:grid;
+    grid-template-columns:230px 1fr;
+    min-height:calc(100vh - 41px);
+  }
+
+  /* ---- sidebar / file explorer ---- */
+  .sidebar{
+    background:var(--bg-sidebar);
+    border-right:1px solid var(--line);
+    padding:18px 0;
+  }
+  .sidebar h4{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.12em;
+    color:var(--text-faint);
+    margin:0 18px 10px;
+    text-transform:uppercase;
+  }
+  .file{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 18px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;color:var(--text-dim);
+    cursor:pointer;
+    border-left:2px solid transparent;
+    user-select:none;
+  }
+  .file:hover{background:rgba(255,255,255,.03);color:var(--text-main);}
+  .file.active{
+    background:var(--bg-panel);
+    color:var(--text-main);
+    border-left:2px solid var(--violet);
+  }
+  .file .icon{width:8px;height:8px;border-radius:2px;flex:none;}
+  .icon.about{background:var(--teal);}
+  .icon.edu{background:var(--amber);}
+  .icon.skills{background:var(--violet);}
+  .icon.exp{background:var(--rose);}
+  .icon.proj{background:var(--green);}
+  .icon.contact{background:#8fb3e8;}
+
+  .profile-card{
+    margin:8px 14px 22px;
+    padding:16px 14px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    text-align:center;
+  }
+  .avatar{
+    width:56px;height:56px;border-radius:10px;margin:0 auto 10px;
+    background:linear-gradient(135deg,var(--violet),var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;color:#14151f;
+  }
+  .profile-card .pname{font-size:14.5px;font-weight:600;}
+  .profile-card .prole{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);margin-top:4px;
+  }
+
+  /* ---- main editor ---- */
+  .editor{background:var(--bg-app);}
+  .tabbar{
+    display:flex;background:var(--bg-sidebar);border-bottom:1px solid var(--line);
+    overflow-x:auto;
+  }
+  .tab{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    padding:10px 18px;color:var(--text-faint);white-space:nowrap;
+  }
+  .tab.active{background:var(--bg-app);color:var(--text-main);border-top:2px solid var(--violet);}
+
+  .pane{padding:34px 44px;display:none;animation:fade .25s ease;}
+  .pane.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .codeline{display:flex;gap:20px;}
+  .lineno{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text-faint);
+    width:20px;text-align:right;flex:none;user-select:none;
+  }
+  .code{font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.9;}
+  .kw{color:var(--violet);} .str{color:var(--amber);} .fn{color:var(--teal);}
+  .cm{color:var(--text-faint);} .pu{color:var(--text-dim);} .num{color:var(--rose);}
+  .prop{color:#8fb3e8;}
+
+  h1.hero{
+    font-family:'JetBrains Mono',monospace;
+    font-size:clamp(26px,4vw,40px);
+    margin:0 0 6px;font-weight:800;
+    color:var(--text-main);
+  }
+  h1.hero span{color:var(--violet);}
+  .subtitle{color:var(--text-dim);font-size:15px;margin-bottom:26px;line-height:1.8;}
+  .subtitle b{color:var(--amber);font-weight:600;}
+
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  .tag{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    padding:5px 11px;border-radius:5px;
+    background:var(--bg-panel);border:1px solid var(--line);color:var(--teal);
+  }
+
+  .section-title{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;
+    color:var(--text-faint);text-transform:uppercase;margin:34px 0 14px;
+  }
+
+  .card{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;
+    padding:18px 20px;margin-bottom:14px;
+  }
+  .card .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .card .role{font-weight:600;font-size:15px;}
+  .card .org{color:var(--amber);font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  .card .period{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);}
+  .card ul{margin:10px 0 0;padding-left:18px;color:var(--text-dim);font-size:13.5px;line-height:1.8;}
+  .card .stack{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+  .card .stack span{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);
+    background:rgba(126,200,192,.08);padding:3px 8px;border-radius:4px;
+  }
+
+  .skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+  .skillbox{background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;}
+  .skillbox .cat{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+  .skillbox .items{font-size:13.5px;color:var(--text-main);line-height:1.7;}
+
+  .contact-links{display:flex;flex-direction:column;gap:12px;margin-top:8px;max-width:420px;}
+  .clink{
+    display:flex;align-items:center;gap:12px;
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;
+    padding:12px 16px;color:var(--text-main);text-decoration:none;font-size:13.5px;
+  }
+  .clink .k{color:var(--violet);font-family:'JetBrains Mono',monospace;font-size:12px;width:70px;flex:none;}
+
+  /* terminal footer */
+  .terminal{
+    margin-top:30px;background:#0f1020;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .terminal .tbar{background:#161729;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);border-bottom:1px solid var(--line);}
+  .terminal .tbody{padding:16px 18px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;color:var(--green);}
+  .terminal .prompt{color:var(--teal);}
+  .terminal .out{color:var(--text-dim);}
+  .cursor{display:inline-block;width:7px;height:14px;background:var(--green);margin-left:2px;animation:blink 1s step-end infinite;vertical-align:middle;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .statusbar{
+    background:#7c5ee0;color:#fff;font-family:'JetBrains Mono',monospace;font-size:11.5px;
+    display:flex;justify-content:space-between;padding:5px 16px;
+  }
+  .statusbar span{opacity:.92;}
+
+  @media(max-width:780px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{
+      display:flex;overflow-x:auto;padding:10px 6px;gap:2px;border-right:none;border-bottom:1px solid var(--line);
+    }
+    .sidebar h4,.profile-card{display:none;}
+    .file{border-left:none;border-bottom:2px solid transparent;flex:none;padding:8px 12px;}
+    .file.active{border-left:none;border-bottom:2px solid var(--violet);}
+    .pane{padding:24px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+  <div class="titlebar-name">Supachai-resume — Visual Studio Code</div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="profile-card">
+      <div class="avatar">NT</div>
+      <div class="pname">ศุภชัย ทองอินคำ</div>
+      <div class="prole">IT / Software Engineer</div>
+    </div>
+    <h4>Explorer</h4>
+    <div class="file active" data-tab="about"><span class="icon about"></span>about.md</div>
+    <div class="file" data-tab="education"><span class="icon edu"></span>education.yaml</div>
+    <div class="file" data-tab="skills"><span class="icon skills"></span>skills.json</div>
+    <div class="file" data-tab="experience"><span class="icon exp"></span>experience.js</div>
+    <div class="file" data-tab="projects"><span class="icon proj"></span>projects/</div>
+    <div class="file" data-tab="contact"><span class="icon contact"></span>contact.sh</div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor">
+    <div class="tabbar">
+      <div class="tab active" data-tabbtn="about">about.md</div>
+      <div class="tab" data-tabbtn="education">education.yaml</div>
+      <div class="tab" data-tabbtn="skills">skills.json</div>
+      <div class="tab" data-tabbtn="experience">experience.js</div>
+      <div class="tab" data-tabbtn="projects">projects/</div>
+      <div class="tab" data-tabbtn="contact">contact.sh</div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="pane active" id="about">
+      <h1 class="hero">Supachai <span>Tantichareon</span></h1>
+      <div class="subtitle">
+        นักศึกษาชั้นปีที่ 4 สาขา<b>เทคโนโลยีสารสนเทศ (Information Technology)</b><br>
+        สนใจงานด้าน Full-stack Development, Cloud และระบบ Automation<br>
+        กำลังหาโอกาสฝึกงาน / ตำแหน่ง Junior Developer
+      </div>
+      <div class="tags">
+        <span class="tag">Bangkok, Thailand</span>
+        <span class="tag">Open to internship</span>
+        <span class="tag">Remote-friendly</span>
+        <span class="tag">GPAX 3.42</span>
+      </div>
+
+      <div class="section-title">// readme</div>
+      <div class="codeline"><span class="lineno">1</span><span class="code"><span class="cm"># สวัสดีครับ ผมชื่อบิว 👋</span></span></div>
+      <div class="codeline"><span class="lineno">2</span><span class="code"></span></div>
+      <div class="codeline"><span class="lineno">3</span><span class="code">ผมชอบสร้างระบบที่ช่วยลดงานซ้ำๆ ให้คนอื่น เคยทำโปรเจกต์ตั้งแต่</span></div>
+      <div class="codeline"><span class="lineno">4</span><span class="code">เว็บแอปพลิเคชัน ไปจนถึงระบบ Automation ที่เชื่อม Google Sheets,</span></div>
+      <div class="codeline"><span class="lineno">5</span><span class="code">API และ AI เข้าด้วยกัน ตอนนี้กำลังเรียนรู้เรื่อง Cloud Infrastructure</span></div>
+      <div class="codeline"><span class="lineno">6</span><span class="code">และ DevOps เพิ่มเติมอยู่ครับ</span></div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="pane" id="education">
+      <div class="section-title">// education.yaml</div>
+      <div class="codeline"><span class="lineno">1</span><span class="code"><span class="prop">institution</span><span class="pu">:</span> <span class="str">"มหาวิทยาลัยศรีปทุม"</span></span></div>
+      <div class="codeline"><span class="lineno">2</span><span class="code"><span class="prop">faculty</span><span class="pu">:</span> <span class="str">"คณะเทคโนโลยีสารสนเทศ"</span></span></div>
+      <div class="codeline"><span class="lineno">3</span><span class="code"><span class="prop">major</span><span class="pu">:</span> <span class="str">"Information Technology"</span></span></div>
+      <div class="codeline"><span class="lineno">4</span><span class="code"><span class="prop">duration</span><span class="pu">:</span> <span class="str">"2025 – 2027"</span></span></div>
+      <div class="codeline"><span class="lineno">5</span><span class="code"><span class="prop">gpax</span><span class="pu">:</span> <span class="num">4.00</span></span></div>
+      <div class="codeline"><span class="lineno">6</span><span class="code"><span class="prop">relevant_courses</span><span class="pu">:</span></span></div>
+      <div class="codeline"><span class="lineno">7</span><span class="code">&nbsp;&nbsp;- <span class="str">"Data Structures & Algorithms"</span></span></div>
+      <div class="codeline"><span class="lineno">8</span><span class="code">&nbsp;&nbsp;- <span class="str">"Database Systems"</span></span></div>
+      <div class="codeline"><span class="lineno">9</span><span class="code">&nbsp;&nbsp;- <span class="str">"Web Application Development"</span></span></div>
+      <div class="codeline"><span class="lineno">10</span><span class="code">&nbsp;&nbsp;- <span class="str">"Cloud Computing Fundamentals"</span></span></div>
+      <div class="codeline"><span class="lineno">11</span><span class="code">&nbsp;&nbsp;- <span class="str">"Software Engineering Principles"</span></span></div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="pane" id="skills">
+      <div class="section-title">// skills.json</div>
+      <div class="skillgrid">
+        <div class="skillbox"><div class="cat">Languages</div><div class="items">Python, JavaScript, TypeScript, Java, SQL</div></div>
+        <div class="skillbox"><div class="cat">Frontend</div><div class="items">React, Next.js, Tailwind CSS</div></div>
+        <div class="skillbox"><div class="cat">Backend</div><div class="items">Node.js, Express, Spring Boot, REST API</div></div>
+        <div class="skillbox"><div class="cat">Database</div><div class="items">MySQL, PostgreSQL, MongoDB</div></div>
+        <div class="skillbox"><div class="cat">Cloud & DevOps</div><div class="items">Docker, Git/GitHub, AWS (EC2, S3), CI/CD</div></div>
+        <div class="skillbox"><div class="cat">Tools & Other</div><div class="items">Google Apps Script, Gemini API, Postman, Figma</div></div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="pane" id="experience">
+      <div class="section-title">// experience.js</div>
+      <div class="card">
+        <div class="top">
+          <div><div class="role">Backend Developer Intern</div><div class="org">TechNova Solutions</div></div>
+          <div class="period">พ.ค. 2025 – ส.ค. 2025</div>
+        </div>
+        <ul>
+          <li>พัฒนา REST API ด้วย Node.js/Express สำหรับระบบจัดการคำสั่งซื้อภายในบริษัท</li>
+          <li>ปรับปรุงคำสั่ง query ฐานข้อมูล ลดเวลาโหลดหน้ารายงานลงประมาณ 35%</li>
+          <li>เขียน unit test ครอบคลุม endpoint หลัก และร่วม code review กับทีม</li>
+        </ul>
+        <div class="stack"><span>Node.js</span><span>PostgreSQL</span><span>Docker</span><span>Jest</span></div>
+      </div>
+      <div class="card">
+        <div class="top">
+          <div><div class="role">IT Student Staff (Part-time)</div><div class="org">ศูนย์คอมพิวเตอร์มหาวิทยาลัย</div></div>
+          <div class="period">มิ.ย. 2024 – เม.ย. 2025</div>
+        </div>
+        <ul>
+          <li>ดูแลและแก้ไขปัญหาเครือข่ายและอุปกรณ์คอมพิวเตอร์ในห้องปฏิบัติการ</li>
+          <li>เขียนสคริปต์ Python อัตโนมัติสำหรับสำรองข้อมูลรายวัน</li>
+        </ul>
+        <div class="stack"><span>Python</span><span>Bash</span><span>Networking</span></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="pane" id="projects">
+      <div class="section-title">// projects/</div>
+      <div class="card">
+        <div class="top"><div class="role">Online Learning Platform</div><div class="period">2025</div></div>
+        <ul>
+          <li>เว็บแอปสำหรับซื้อขายคอร์สออนไลน์ พร้อมระบบวิดีโอสตรีมและการชำระเงิน</li>
+          <li>ออกแบบ database schema และ deploy ขึ้น AWS EC2 พร้อม Nginx reverse proxy</li>
+        </ul>
+        <div class="stack"><span>React</span><span>Node.js</span><span>MongoDB</span><span>AWS</span></div>
+      </div>
+      <div class="card">
+        <div class="top"><div class="role">Inventory Management System</div><div class="period">2024</div></div>
+        <ul>
+          <li>ระบบจัดการสต๊อกสินค้าสำหรับร้านค้าขนาดกลาง รองรับผู้ใช้หลาย role</li>
+          <li>ใช้ Spring Boot ทำ backend และ MySQL เก็บข้อมูล พร้อม dashboard สรุปยอด</li>
+        </ul>
+        <div class="stack"><span>Java</span><span>Spring Boot</span><span>MySQL</span></div>
+      </div>
+      <div class="card">
+        <div class="top"><div class="role">AI Chatbot Assistant</div><div class="period">2024</div></div>
+        <ul>
+          <li>แชทบอทตอบคำถามนักศึกษาโดยเชื่อมต่อ Gemini API และฐานความรู้ของคณะ</li>
+          <li>ทำ pipeline ดึงข้อมูลจาก Google Sheets มาอัปเดตคำตอบอัตโนมัติ</li>
+        </ul>
+        <div class="stack"><span>Python</span><span>Gemini API</span><span>Google Apps Script</span></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="pane" id="contact">
+      <div class="section-title">// contact.sh</div>
+      <div class="contact-links">
+        <a class="clink" href="mailto:Supachai.dev@example.com"><span class="k">email</span>Supachai.dev@example.com</a>
+        <a class="clink" href="#"><span class="k">phone</span>08X-XXX-XXXX</a>
+        <a class="clink" href="#"><span class="k">github</span>github.com/Supachai-dev</a>
+        <a class="clink" href="#"><span class="k">linkedin</span>linkedin.com/in/Supachai-t</a>
+      </div>
+
+      <div class="terminal">
+        <div class="tbar">zsh — contact.sh</div>
+        <div class="tbody">
+          <div><span class="prompt">Supachai@resume</span> ~ % ./contact.sh --get-in-touch</div>
+          <div class="out">&gt; ยินดีคุยเรื่องงานฝึกงาน โปรเจกต์ หรือโอกาสร่วมงานเสมอครับ</div>
+          <div class="out">&gt; response time: ภายใน 24 ชั่วโมง</div>
+          <div><span class="prompt">Supachai@resume</span> ~ % <span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span>main*</span>
+  <span id="statusfile">📄 about.md</span>
+  <span>UTF-8 · TH</span>
+</div>
+
+<script>
+  const files = document.querySelectorAll('.file');
+  const tabs = document.querySelectorAll('.tab');
+  const panes = document.querySelectorAll('.pane');
+  const statusfile = document.getElementById('statusfile');
+
+  function activate(name){
+    files.forEach(f=>f.classList.toggle('active', f.dataset.tab===name));
+    tabs.forEach(t=>t.classList.toggle('active', t.dataset.tabbtn===name));
+    panes.forEach(p=>p.classList.toggle('active', p.id===name));
+    const fname = document.querySelector('.file[data-tab="'+name+'"]').textContent.trim();
+    statusfile.textContent = '📄 ' + fname;
+  }
+  files.forEach(f=>f.addEventListener('click', ()=>activate(f.dataset.tab)));
+  tabs.forEach(t=>t.addEventListener('click', ()=>activate(t.dataset.tabbtn)));
+</script>
+
+</body>
+</html>
